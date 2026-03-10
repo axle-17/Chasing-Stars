@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chasing Stars</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="ui-root">
+    <div class="hud">
+      <div class="hud-inner">
+        <div class="pill glass flex items-center gap-3">
+          <div class="chip"><span class="legend-dot"></span>Star</div>
+          <div class="chip"><span class="legend-dot warn"></span>Slow</div>
+          <div class="chip"><span class="legend-dot bad"></span>Spike</div>
+          <div class="chip"><span class="legend-dot invincible"></span>Invincible</div>
+          <div class="chip"><span class="legend-dot chrono"></span>Chrono</div>
+        </div>
+
+        <div class="pill glass flex items-center gap-4">
+          <div class="text-sm font-extrabold">Score: <strong id="score">0</strong></div>
+          <div class="text-sm font-extrabold">Streak: <strong id="streak">0</strong></div>
+          <div class="text-sm font-extrabold">Best: <strong id="best">0</strong></div>
+          <div class="text-sm font-extrabold hidden md:inline" id="difficultyTag">diff 0</div>
+        </div>
+
+        <button id="pauseBtn" class="btn secondary hidden">Pause</button>
+      </div>
+    </div>
+
+    <!-- START SCREEN with character selection -->
+    <div class="center" id="startScreen">
+      <div class="card glass fade" style="max-height: 90vh; overflow-y: auto;">
+        <div class="grid2">
+          <div class="p-2">
+            <div class="inline-flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-2xl grid place-items-center bg-white/10 border border-white/15">
+                <div class="w-4 h-4 rounded-full bg-[rgba(122,167,255,0.95)] shadow-[0_0_0_6px_rgba(122,167,255,0.14)]"></div>
+              </div>
+              <div>
+                <div class="title text-3xl sm:text-4xl">Chasing Stars</div>
+                <div class="sub text-sm sm:text-base">Choose your cosmic companion</div>
+              </div>
+            </div>
+            <div class="text-sm sm:text-base leading-relaxed text-white/85">
+              Pick a character, then launch into the endless hunt. <br>
+              <span class="font-black">Cyan star = chrono fracture</span> – freezes all spikes for 2 seconds!
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span class="chip"><span class="kbd">WASD</span> / <span class="kbd">Arrows</span></span>
+              <span class="chip"><span class="kbd">Space</span> Dash</span>
+              <span class="chip"><span class="kbd">P</span> Pause</span>
+              <span class="chip">Touch: drag + tap Dash</span>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2 items-center">
+              <button id="startBtn" class="btn pulse">Launch</button>
+              <button id="howBtn" class="btn secondary">How it works</button>
+              <div class="toggle ml-auto" id="soundToggle" role="button" aria-label="Toggle sound">
+                <div class="switch on" id="soundSwitch"><div class="knob"></div></div>
+                <div>
+                  <div class="font-extrabold text-sm">Sound</div>
+                  <div class="note">theme + SFX</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-2 space-y-3">
+            <div class="glass rounded-2xl p-4 border border-white/15">
+              <div class="font-black text-lg mb-1">⭐ CHARACTERS ⭐</div>
+              <div class="text-sm text-white/85">Each has a unique look – same great gameplay.</div>
+            </div>
+            <div class="glass rounded-2xl p-4 border border-white/15">
+              <div class="font-black text-lg mb-1">⏱️ Chrono Fracture</div>
+              <div class="text-sm text-white/85">Cyan star freezes all spikes for 2 seconds.</div>
+            </div>
+            <div class="mt-3 glass rounded-2xl p-4 border border-white/15">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-black text-lg">Comfort Mode</div>
+                  <div class="note">Larger, slower, caps difficulty</div>
+                </div>
+                <div class="toggle" id="comfortToggle" role="button" aria-label="Toggle comfort mode">
+                  <div class="switch" id="comfortSwitch"><div class="knob"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 CHARACTERS -->
+        <div class="mt-4">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-1 h-5 bg-[#7aa7ff] rounded-full"></div>
+            <div class="font-black text-sm">CHOOSE YOUR PILOT</div>
+          </div>
+          <div class="char-grid" id="characterGrid">
+            <!-- Character 1: Worm Astronaut -->
+            <div class="char-card" data-char="worm" id="charWorm">
+              <div class="char-icon">🪐</div>
+              <span class="char-name">WORM ASTRONAUT</span>
+              <span class="char-desc">wiggly space explorer</span>
+            </div>
+            <!-- Character 2: Dragon -->
+            <div class="char-card" data-char="dragon" id="charDragon">
+              <div class="char-icon">🦅</div>
+              <span class="char-name">BIRDIE</span>
+              <span class="char-desc">fire-breathing flyer</span>
+            </div>
+            <!-- Character 3: Orb (classic) -->
+            <div class="char-card" data-char="orb" id="charOrb">
+              <div class="char-icon">🔮</div>
+              <span class="char-name">MYSTIC ORB</span>
+              <span class="char-desc">pure energy sphere</span>
+            </div>
+            <!-- Character 4: Robot -->
+            <div class="char-card" data-char="robot" id="charRobot">
+              <div class="char-icon">🤖</div>
+              <span class="char-name">ASTRO-BOT</span>
+              <span class="char-desc">mechanical adventurer</span>
+            </div>
+            <!-- Character 5: Ghost -->
+            <div class="char-card" data-char="ghost" id="charGhost">
+              <div class="char-icon">👻</div>
+              <span class="char-name">SPACE GHOST</span>
+              <span class="char-desc">spectral drifter</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10 DESIGN BACKGROUND PICKER (unchanged) -->
+        <div class="mt-4">
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-1 h-5 bg-[#7aa7ff] rounded-full"></div>
+            <div class="font-black text-sm">CHOOSE BACKGROUND DESIGN (10 THEMES)</div>
+          </div>
+          <div class="design-grid" id="designGrid">
+            <!-- Design 1-10 (same as before) -->
+            <div class="design-card" data-design="0"><div class="design-preview" style="background: radial-gradient(circle at 30% 30%, #9400d3, #000033)"></div><span class="design-name">🌌 Cosmic</span></div>
+            <div class="design-card" data-design="1"><div class="design-preview" style="background: linear-gradient(145deg, #006994, #001f3f)"></div><span class="design-name">🌊 Ocean</span></div>
+            <div class="design-card" data-design="2"><div class="design-preview" style="background: linear-gradient(45deg, #2e5a2e, #1a3b1a)"></div><span class="design-name">🌲 Forest</span></div>
+            <div class="design-card" data-design="3"><div class="design-preview" style="background: linear-gradient(135deg, #ff6b6b, #4a4e6b)"></div><span class="design-name">🌅 Sunset</span></div>
+            <div class="design-card" data-design="4"><div class="design-preview" style="background: radial-gradient(circle at 20% 20%, #4a4e6b, #000022)"></div><span class="design-name">✨ Starry</span></div>
+            <div class="design-card" data-design="5"><div class="design-preview" style="background: linear-gradient(90deg, #1b4d3d, #2a1b4d)"></div><span class="design-name">🌈 Aurora</span></div>
+            <div class="design-card" data-design="6"><div class="design-preview" style="background: linear-gradient(45deg, #ff00ff, #00ffff)"></div><span class="design-name">🤖 Cyber</span></div>
+            <div class="design-card" data-design="7"><div class="design-preview" style="background: radial-gradient(circle at 70% 30%, #ff1493, #4b0082)"></div><span class="design-name">🌀 Galaxy</span></div>
+            <div class="design-card" data-design="8"><div class="design-preview" style="background: repeating-linear-gradient(45deg, #7aa7ff, #7aa7ff 10px, #6b8cff 10px, #6b8cff 20px)"></div><span class="design-name">🔷 Geo</span></div>
+            <div class="design-card" data-design="9"><div class="design-preview" style="background: linear-gradient(90deg, #2c3e50, #3498db, #2c3e50)"></div><span class="design-name">📟 Pixel</span></div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <div class="note">Tip: Chrono fracture freezes spikes – grab it when cornered!</div>
+          <div class="note">Best saved on device</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW SCREEN (short) -->
+    <div class="center hidden" id="howScreen">
+      <div class="card glass fade">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="title text-2xl sm:text-3xl">How it works</div>
+            <div class="sub mt-1">One small step for a character...</div>
+          </div>
+          <button id="howBackBtn" class="btn secondary">Back</button>
+        </div>
+        <div class="mt-4 grid sm:grid-cols-2 gap-3">
+          <div class="glass rounded-2xl p-4 border border-white/15"><div class="font-black text-lg mb-2">✨ Stars</div><div class="text-sm">Collect green stars for points and streak.</div></div>
+          <div class="glass rounded-2xl p-4 border border-white/15"><div class="font-black text-lg mb-2">⏱️ Chrono</div><div class="text-sm">Cyan star freezes spikes for 2 seconds.</div></div>
+          <div class="glass rounded-2xl p-4 border border-white/15"><div class="font-black text-lg mb-2">🛡️ Invincible</div><div class="text-sm">Purple star makes you temporarily immune.</div></div>
+          <div class="glass rounded-2xl p-4 border border-white/15"><div class="font-black text-lg mb-2">⚠️ Spikes</div><div class="text-sm">Red spikes end your run. Avoid!</div></div>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2 items-center justify-between">
+          <div class="note">Pause <span class="kbd">P</span>.</div>
+          <button id="howPlayBtn" class="btn">Launch now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="center hidden" id="gameOverScreen">
+      <div class="card glass fade" id="gameOverCard">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="title text-3xl sm:text-4xl">Game Over</div>
+            <div class="sub mt-1">Mission aborted</div>
+          </div>
+          <button id="goHomeBtn" class="btn secondary">Home</button>
+        </div>
+
+        <div class="mt-4 grid sm:grid-cols-3 gap-3">
+          <div class="glass rounded-2xl p-4 border border-white/15"><div class="text-sm text-white/75 font-extrabold">Score</div><div class="text-3xl font-black" id="finalScore">0</div></div>
+          <div class="glass rounded-2xl p-4 border border-white/15"><div class="text-sm text-white/75 font-extrabold">Best</div><div class="text-3xl font-black" id="finalBest">0</div></div>
+          <div class="glass rounded-2xl p-4 border border-white/15"><div class="text-sm text-white/75 font-extrabold">Stars</div><div class="text-3xl font-black" id="finalStars">0</div></div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2 items-center">
+          <button id="restartBtn" class="btn pulse">Play again</button>
+          <button id="shareBtn" class="btn secondary">Share</button>
+          <div class="toggle ml-auto" id="soundToggle2" role="button" aria-label="Toggle sound">
+            <div class="switch on" id="soundSwitch2"><div class="knob"></div></div>
+            <div><div class="font-extrabold text-sm">Sound</div><div class="note">on/off</div></div>
+          </div>
+        </div>
+        <div class="mt-3 note" id="deathNote">Tip: Chrono fracture freezes spikes!</div>
+      </div>
+    </div>
+
+    <div class="touchbar">
+      <div class="touchbar-inner">
+        <div id="dashTouch" class="touchbtn hidden">Dash</div>
+        <div id="pauseTouch" class="touchbtn hidden">Pause</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
